@@ -1,5 +1,5 @@
 # Dependencias de Node
-node_modules/
+**/node_modules/
 Front/node_modules/
 
 # Variables de entorno (¡Muy importante para la seguridad!)
