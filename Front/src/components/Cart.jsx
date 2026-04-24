@@ -1,11 +1,40 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { Trash2, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { Trash2, ArrowRight, ShieldCheck } from 'lucide-react';
 import './Cart.css';
 
-const CartPage = ({ cart, onRemoveFromCart }) => {
-  // Calculamos el total sumando los precios (asegurándonos de que sean números)
+const CartPage = ({ cart, onRemoveFromCart, onClearCart }) => {
+  const navigate = useNavigate();
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const total = cart.reduce((sum, item) => sum + parseFloat(item.price), 0);
+
+  // LÓGICA DE COMPRA Y SIMULACIÓN DE BILLETERA VIRTUAL
+  const handleCheckout = async () => {
+    if (cart.length === 0) return;
+    
+    setIsProcessing(true);
+    
+    // Extraemos solo los IDs para que Django los procese
+    const productIds = cart.map(item => item.id);
+
+    try {
+      const response = await axios.post('http://127.0.0.1:8000/api/v1/checkout/', {
+        product_ids: productIds
+      });
+      
+      alert(`✅ ${response.data.message}\nTransferencia simulada con Mercado Pago / Ualá.`);
+      onClearCart();
+      navigate('/'); // Te devuelve a la tienda
+      
+    } catch (error) {
+      console.error("Error en el checkout:", error);
+      alert(`❌ Error: ${error.response?.data?.error || "Hubo un problema al procesar el pago."}`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   return (
     <div className="cart-page-container">
@@ -20,7 +49,6 @@ const CartPage = ({ cart, onRemoveFromCart }) => {
         <div className="cart-content">
           <div className="cart-items-section">
             {cart.map((item, index) => {
-              // Lógica de imagen a prueba de balas
               const imageUrl = item.image 
                 ? (item.image.startsWith('http') ? item.image : `http://127.0.0.1:8000${item.image}`)
                 : 'https://via.placeholder.com/150';
@@ -33,7 +61,9 @@ const CartPage = ({ cart, onRemoveFromCart }) => {
                       <h3>{item.name}</h3>
                       <p className="cart-item-price">${item.price}</p>
                     </div>
-                    <p className="cart-item-category">{item.category || 'Categoría'}</p>
+                    <p className="cart-item-category">
+                      {item.category} | Talle: <strong>{item.selectedSize || 'Único'}</strong>
+                    </p>
                     <button 
                       className="btn-remove"
                       onClick={() => onRemoveFromCart(item.id)}
@@ -53,17 +83,22 @@ const CartPage = ({ cart, onRemoveFromCart }) => {
               <span>${total.toFixed(2)}</span>
             </div>
             <div className="summary-row">
-              <span>Envío</span>
+              <span>Envío a domicilio</span>
               <span>Gratis</span>
             </div>
             <div className="summary-row total-row">
               <span>TOTAL</span>
               <span>${total.toFixed(2)}</span>
             </div>
-            <button className="btn-primary btn-checkout">
-              IR A PAGAR <ArrowRight size={20} />
+            
+            <button 
+              className="btn-primary btn-checkout" 
+              onClick={handleCheckout}
+              disabled={isProcessing}
+            >
+              {isProcessing ? 'PROCESANDO PAGO...' : 'SIMULAR PAGO SEGURO'} <ShieldCheck size={20} />
             </button>
-            <p className="summary-note">Los métodos de pago y envío se seleccionarán en el siguiente paso.</p>
+            <p className="summary-note">Al hacer clic en Simular Pago Seguro, se procesará la transacción digital y se actualizará el stock en tiempo real en la base de datos.</p>
           </div>
         </div>
       )}

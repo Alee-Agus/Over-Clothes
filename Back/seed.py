@@ -20,7 +20,7 @@ def seed_productos():
             "stock": 15, 
             "category": "remeras", 
             "gender": "hombre", 
-            "img": "productos/remera_clasica.jpg"
+            "img": "productos/remera overzised.jpg"
         },
         {
             "name": "Buzo Canguro Essential", 
@@ -28,15 +28,15 @@ def seed_productos():
             "stock": 8, 
             "category": "buzos", 
             "gender": "hombre", 
-            "img": "productos/buzo_canguro.jpg"
+            "img": "productos/buzo canguro essential.JPG"
         },
         {
-            "name": "Sneakers Urban Pro", 
+            "name": "Adidas Anthony Edwars II", 
             "price": 85000, 
             "stock": 20, 
             "category": "sneakers", 
             "gender": "hombre", 
-            "img": "productos/sneakers_urban.jpg"
+            "img": "productos/1866351-800-auto.webp"
         },
         {
             "name": "Top Deportivo Seamless", 
@@ -44,7 +44,7 @@ def seed_productos():
             "stock": 30, 
             "category": "tops", 
             "gender": "mujer", 
-            "img": "productos/top_seamless.jpg"
+            "img": "productos/Top_Deportivo_de_Running_FastImpact_Luxe_Soporte_Alto_Negro_HA0071_01_laydown.avif"
         },
         {
             "name": "Pantalón Cargo Wide Leg", 
@@ -52,15 +52,15 @@ def seed_productos():
             "stock": 12, 
             "category": "pantalones", 
             "gender": "mujer", 
-            "img": "productos/cargo_wide.jpg"
+            "img": "productos/pantalon_cargo.jpg"
         },
         {
-            "name": "Zapatillas Running X", 
+            "name": "Zapatillas Air Force 1", 
             "price": 92000, 
             "stock": 5, 
             "category": "running", 
             "gender": "mujer", 
-            "img": "productos/running_x.jpg"
+            "img": "productos/images.jpg"
         },
         {
             "name": "Camiseta Fútbol Alternativa", 
@@ -68,8 +68,16 @@ def seed_productos():
             "stock": 50, 
             "category": "camisetas", 
             "gender": "hombre", 
-            "img": "productos/camiseta_futbol.jpg"
-        }
+            "img": "productos/remera_arg.jpg"
+        },
+        {
+            "name": "Puma Suede XL", 
+            "price": 125000, 
+            "stock": 15, 
+            "category": "calzado", 
+            "gender": "hombre", 
+            "img": "productos/png.avif"
+        },
     ]
 
     # Preparamos los objetos de Django (SIN el campo description)

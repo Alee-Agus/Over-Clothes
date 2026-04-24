@@ -11,9 +11,6 @@ const ProductDetail = ({ onAddToCart }) => {
   const [loading, setLoading] = useState(true);
   const [selectedSize, setSelectedSize] = useState(null);
 
-  // Simulamos los talles disponibles para la grilla estilo Nike
-  const availableSizes = ['38', '39', '40', '40.5', '41', '42', '42.5', '43', '44', '45'];
-
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -35,12 +32,19 @@ const ProductDetail = ({ onAddToCart }) => {
     ? (product.image.startsWith('http') ? product.image : `http://127.0.0.1:8000${product.image}`)
     : 'https://via.placeholder.com/600?text=Sin+Imagen';
 
+  // LÓGICA DE TALLES INTELIGENTE
+  const clothingCategories = ['remeras', 'buzos', 'pantalones', 'tops', 'camisetas', 'sale-ropa'];
+  const isClothing = clothingCategories.includes(product.category.toLowerCase());
+  
+  const availableSizes = isClothing 
+    ? ['XS', 'S', 'M', 'L', 'XL', 'XXL'] 
+    : ['38', '39', '40', '40.5', '41', '42', '42.5', '43', '44', '45'];
+
   const handleAddToCartClick = () => {
     if (!selectedSize) {
       alert("Por favor, selecciona un talle antes de agregar a la bolsa.");
       return;
     }
-    // Opcional: Podés pasarle el talle al carrito sumándolo al objeto
     const productWithSize = { ...product, selectedSize };
     onAddToCart(productWithSize);
   };
@@ -55,9 +59,7 @@ const ProductDetail = ({ onAddToCart }) => {
 
       <div className="nike-layout-container">
         
-        {/* COLUMNA 1: Galería de miniaturas (Mock) */}
         <div className="thumbnail-gallery">
-          {/* Repetimos la imagen para simular la galería de Nike */}
           {[1, 2, 3, 4, 5].map((item) => (
             <div key={item} className={`thumbnail-item ${item === 1 ? 'active-thumb' : ''}`}>
               <img src={imageUrl} alt={`Thumbnail ${item}`} />
@@ -65,14 +67,12 @@ const ProductDetail = ({ onAddToCart }) => {
           ))}
         </div>
 
-        {/* COLUMNA 2: Imagen Principal */}
         <div className="main-image-viewer">
           <div className="main-image-wrapper">
             <img src={imageUrl} alt={product.name} />
           </div>
         </div>
 
-        {/* COLUMNA 3: Panel de Información y Compra */}
         <div className="product-buy-panel">
           
           <div className="product-header-info">
@@ -82,17 +82,15 @@ const ProductDetail = ({ onAddToCart }) => {
             <p className="installment-info">Hasta 6x de ${(product.price / 6).toFixed(2)} sin interés</p>
           </div>
 
-          {/* Simulador de variantes de color */}
           <div className="color-variants">
             <div className="color-thumb active-color">
               <img src={imageUrl} alt="Color 1" />
             </div>
-            {/* Si tuvieras más colores en la base de datos, irían acá */}
           </div>
 
           <div className="size-selector-section">
             <div className="size-header">
-              <span>Seleccionar Talle (EU)</span>
+              <span>Seleccionar Talle ({isClothing ? 'AR' : 'EU'})</span>
               <button className="size-guide-btn">Guía de talles</button>
             </div>
             
@@ -128,7 +126,7 @@ const ProductDetail = ({ onAddToCart }) => {
               {product.stock > 0 ? `Quedan ${product.stock} unidades en stock.` : 'Sin stock disponible.'}
             </p>
             <p className="description-text">
-              {product.description || "Un estilo clásico y atemporal. Diseñadas para ofrecer comodidad y durabilidad en tu día a día, combinando materiales de primera calidad con una silueta icónica."}
+              {product.description || "Un estilo clásico y atemporal. Diseñadas para ofrecer comodidad y durabilidad en tu día a día."}
             </p>
             <ul className="details-list">
               <li>Color mostrado: Blanco/Negro</li>

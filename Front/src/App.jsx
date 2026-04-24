@@ -3,9 +3,9 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import ShopPage from './components/ShopPage';
 import ProductDetail from './components/ProductDetail';
 import Navbar from './components/Navbar';
-import CartPage from './components/Cart';
-import FavoritesPage from './components/Favorites';
-import LoginPage from './components/LoginModal';
+import Cart from './components/Cart';
+import Favorites from './components/Favorites';
+import LoginModal from './components/LoginModal';
 
 function App() {
   const [cart, setCart] = useState([]);
@@ -21,9 +21,13 @@ function App() {
     }
   };
 
-  // NUEVA FUNCIÓN: Para borrar cosas del carrito
   const handleRemoveFromCart = (productId) => {
     setCart(cart.filter(item => item.id !== productId));
+  };
+
+  // NUEVO: Para vaciar el carrito tras una compra exitosa
+  const handleClearCart = () => {
+    setCart([]);
   };
 
   const handleToggleFavorite = (product) => {
@@ -60,30 +64,27 @@ function App() {
           element={<ProductDetail onAddToCart={handleAddToCart} />} 
         />
         
-        {/* RUTAS NUEVAS CONECTADAS */}
         <Route 
           path="/carrito" 
           element={
-            <CartPage 
+            <Cart 
               cart={cart} 
               onRemoveFromCart={handleRemoveFromCart} 
+              onClearCart={handleClearCart}
             />
           } 
         />
         <Route 
           path="/favoritos" 
           element={
-            <FavoritesPage 
+            <Favorites
               favoriteItems={favoriteItems} 
               onAddToCart={handleAddToCart} 
               onToggleFavorite={handleToggleFavorite} 
             />
           } 
         />
-        <Route 
-          path="/login" 
-          element={<LoginPage />} 
-        />
+        <Route path="/login" element={<LoginModal />} />
       </Routes>
     </Router>
   );
