@@ -1,226 +1,229 @@
 import React, { useState, useEffect } from 'react';
-import { X, Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
+import { ArrowRight, LogOut, User as UserIcon } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import './LoginModal.css';
 
-const LoginModal = ({ isOpen, onClose }) => {
-  const [isLogin, setIsLogin] = useState(true);
-  const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    name: '',
-    confirmPassword: ''
-  });
-  const [usuarios, setUsuarios] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+const LoginPage = () => {
+  const navigate = useNavigate();
+  
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState('');
 
-  // Obtener lista de usuarios al abrir el modal
+  const [loginUsername, setLoginUsername] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+
+  const [regUsername, setRegUsername] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState(''); 
+
   useEffect(() => {
-    if (isOpen) {
-      fetchUsuarios();
+    const token = localStorage.getItem('access_token');
+    const savedUser = localStorage.getItem('username');
+    if (token) {
+      setIsLoggedIn(true);
+      setCurrentUser(savedUser || 'Usuario');
     }
-  }, [isOpen]);
+  }, []);
 
-  const fetchUsuarios = async () => {
-    try {
-      setIsLoading(true);
-      const response = await axios.get('http://127.0.0.1:8000/api/v1/Usuarios/');
-      setUsuarios(response.data);
-      setIsLoading(false);
-    } catch (error) {
-      console.error('Error fetching users:', error);
-      setError('Error al cargar usuarios');
-      setIsLoading(false);
-    }
-  };
-
-  const handleInputChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  const handleSubmit = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    setError('');
-
-    if (!isLogin && formData.password !== formData.confirmPassword) {
-      setError('Las contraseñas no coinciden');
-      return;
-    }
-
+    setMessage('');
     try {
-      setIsLoading(true);
+      const response = await axios.post('http://127.0.0.1:8000/api/v1/token/', {
+        username: loginUsername,
+        password: loginPassword
+      });
       
-      if (isLogin) {
-        // Lógica de Login
-        const userExists = usuarios.some(
-          user => user.email === formData.email && user.password === formData.password
-        );
-        
-        if (userExists) {
-          localStorage.setItem('userEmail', formData.email);
-          onClose();
-          window.location.reload(); // Recargar para actualizar estado de autenticación
+      localStorage.setItem('access_token', response.data.access);
+      localStorage.setItem('refresh_token', response.data.refresh);
+      localStorage.setItem('username', loginUsername);
+      
+      setIsLoggedIn(true);
+      setCurrentUser(loginUsername);
+      setMessageType('success');
+      setMessage('¡Sesión iniciada con éxito!');
+      
+    } catch (error) {
+      console.error("Error en login:", error);
+      setMessageType('error');
+      setMessage('Usuario o contraseña incorrectos. Verifica tus datos.');
+    }
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setMessage('');
+    try {
+      await axios.post('http://127.0.0.1:8000/api/v1/register/', {
+        username: regUsername,
+        email: regEmail,
+        password: regPassword
+      });
+      
+      setMessageType('success');
+      setMessage('¡Cuenta creada exitosamente! Ahora podés iniciar sesión en el panel izquierdo.');
+      
+      setRegUsername('');
+      setRegEmail('');
+      setRegPassword('');
+      
+    } catch (error) {
+      console.error("Error en registro:", error);
+      setMessageType('error');
+      
+      // NUEVO: Lógica de errores inteligentes para leer la respuesta de Django
+      if (error.response && error.response.data) {
+        if (error.response.data.email) {
+          setMessage(error.response.data.email[0]); // Muestra: "Este correo electrónico ya está registrado."
+        } else if (error.response.data.username) {
+          setMessage('Este nombre de usuario ya está en uso. Elegí otro.');
         } else {
-          setError('Credenciales incorrectas');
+          setMessage('Hubo un error al crear la cuenta. Verifica tus datos.');
         }
       } else {
-        // Lógica de Registro
-        const response = await axios.post(
-          'http://127.0.0.1:8000/api/v1/Usuarios/',
-          {
-            email: formData.email,
-            fullName: formData.name,
-            password: formData.password,
-            confirmPassword: formData.confirmPassword
-          }
-        );
-        
-        if (response.data.id) {
-          alert('Registro exitoso! Por favor inicia sesión');
-          setIsLogin(true); // Cambiar a modo login
-          resetForm();
-          fetchUsuarios(); // Actualizar lista de usuarios
-        }
+        setMessage('Error de conexión con el servidor.');
       }
-    } catch (error) {
-      console.error('Error:', error.response?.data);
-      setError(error.response?.data?.error || 'Error en la solicitud');
-    } finally {
-      setIsLoading(false);
     }
   };
 
-  const resetForm = () => {
-    setFormData({
-      email: '',
-      password: '',
-      name: '',
-      confirmPassword: ''
-    });
-    setShowPassword(false);
-    setError('');
+  const handleLogout = () => {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('username');
+    
+    setIsLoggedIn(false);
+    setCurrentUser('');
+    setLoginUsername('');
+    setLoginPassword('');
+    
+    setMessageType('success');
+    setMessage('Has cerrado sesión correctamente.');
   };
 
-  const toggleMode = () => {
-    setIsLogin(!isLogin);
-    resetForm();
-  };
+  if (isLoggedIn) {
+    return (
+      <div className="login-page-container">
+        {message && (
+          <div className={`auth-message ${messageType === 'success' ? 'msg-success' : 'msg-error'}`}>
+            {message}
+          </div>
+        )}
+        <div className="dashboard-content">
+          <div className="dashboard-header">
+            <div className="user-avatar">
+              <UserIcon size={50} color="#fff" />
+            </div>
+            <h2>HOLA, {currentUser.toUpperCase()}!</h2>
+            <p>Bienvenido a tu panel de control de Over Clothes.</p>
+          </div>
+          
+          <div className="dashboard-grid">
+            <div className="dashboard-card">
+              <h3>Mis Pedidos</h3>
+              <p>Todavía no has realizado ninguna compra.</p>
+              <button className="btn-secondary" onClick={() => navigate('/')}>IR A LA TIENDA</button>
+            </div>
+            <div className="dashboard-card">
+              <h3>Mis Datos</h3>
+              <p>Usuario: {currentUser}</p>
+              <button className="btn-secondary" disabled>EDITAR PERFIL</button>
+            </div>
+          </div>
 
-  if (!isOpen) return null;
-
-  return (
-    <div className="login-modal-overlay" onClick={onClose}>
-      <div className="login-modal" onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2>{isLogin ? 'Iniciar Sesión' : 'Crear Cuenta'}</h2>
-          <button className="close-button" onClick={onClose}>
-            <X size={24} />
+          <button className="btn-logout" onClick={handleLogout}>
+            <LogOut size={20} /> CERRAR SESIÓN
           </button>
         </div>
-        
-        {error && <div className="error-message">{error}</div>}
-        {isLoading && <div className="loading-indicator">Cargando...</div>}
+      </div>
+    );
+  }
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          {!isLogin && (
-            <div className="form-group">
-              <label htmlFor="name">Nombre completo</label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleInputChange}
-                required
-                disabled={isLoading}
+  return (
+    <div className="login-page-container">
+      {message && (
+        <div className={`auth-message ${messageType === 'success' ? 'msg-success' : 'msg-error'}`}>
+          {message}
+        </div>
+      )}
+      
+      <div className="login-content">
+        <div className="login-section">
+          <h2>INICIAR SESIÓN</h2>
+          <p>Bienvenido de nuevo a Over Clothes.</p>
+          
+          <form onSubmit={handleLogin} className="login-form">
+            <div className="input-group">
+              <input 
+                type="text" 
+                placeholder="Nombre de usuario" 
+                value={loginUsername}
+                onChange={(e) => setLoginUsername(e.target.value)}
+                required 
               />
             </div>
-          )}
-          
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleInputChange}
-              required
-              disabled={isLoading}
-            />
-          </div>
-          
-          <div className="form-group">
-            <label htmlFor="password">Contraseña</label>
-            <div className="password-input">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleInputChange}
-                required
-                disabled={isLoading}
-              />
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                disabled={isLoading}
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
-          
-          {!isLogin && (
-            <div className="form-group">
-              <label htmlFor="confirmPassword">Confirmar contraseña</label>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="confirmPassword"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleInputChange}
-                required
-                disabled={isLoading}
+            <div className="input-group">
+              <input 
+                type="password" 
+                placeholder="Contraseña" 
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                required 
               />
             </div>
-          )}
-          
-          <button 
-            type="submit" 
-            className="submit-btn"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              'Procesando...'
-            ) : (
-              isLogin ? 'Iniciar Sesión' : 'Crear Cuenta'
-            )}
-          </button>
-        </form>
-        
-        <div className="modal-footer">
-          <p>
-            {isLogin ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}
-            <button 
-              className="toggle-mode" 
-              onClick={toggleMode}
-              disabled={isLoading}
-            >
-              {isLogin ? 'Crear cuenta' : 'Iniciar sesión'}
+            <button type="submit" className="btn-primary btn-full">
+              INICIAR SESIÓN <ArrowRight size={20} />
             </button>
+          </form>
+        </div>
+
+        <div className="login-divider"></div>
+
+        <div className="register-section">
+          <h2>CREAR UNA CUENTA</h2>
+          <p className="register-benefits">
+            Únete al club y consigue acceso a productos exclusivos, ofertas y envíos gratuitos.
           </p>
+          
+          <form onSubmit={handleRegister} className="login-form">
+            <div className="input-group">
+              <input 
+                type="text" 
+                placeholder="Nombre de usuario (ej: alejo14)" 
+                value={regUsername}
+                onChange={(e) => setRegUsername(e.target.value)}
+                required 
+              />
+            </div>
+            <div className="input-group">
+              <input 
+                type="email" 
+                placeholder="Correo electrónico" 
+                value={regEmail}
+                onChange={(e) => setRegEmail(e.target.value)}
+                required 
+              />
+            </div>
+            <div className="input-group">
+              <input 
+                type="password" 
+                placeholder="Contraseña" 
+                value={regPassword}
+                onChange={(e) => setRegPassword(e.target.value)}
+                required 
+              />
+            </div>
+            <button type="submit" className="btn-secondary btn-full">
+              REGISTRARSE <ArrowRight size={20} />
+            </button>
+          </form>
         </div>
       </div>
     </div>
   );
 };
 
-export default LoginModal;
+export default LoginPage;

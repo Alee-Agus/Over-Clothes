@@ -1,75 +1,74 @@
-
 import React from 'react';
-import { X, Plus, Minus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Trash2, ArrowRight } from 'lucide-react';
 import './Cart.css';
 
-const Cart = ({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity }) => {
-  const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+const CartPage = ({ cart, onRemoveFromCart }) => {
+  // Calculamos el total sumando los precios (asegurándonos de que sean números)
+  const total = cart.reduce((sum, item) => sum + parseFloat(item.price), 0);
 
   return (
-    <>
-      <div className={`cart-overlay ${isOpen ? 'open' : ''}`} onClick={onClose} />
-      <div className={`cart-sidebar ${isOpen ? 'open' : ''}`}>
-        <div className="cart-header">
-          <h2>Carrito ({items.length})</h2>
-          <button className="close-button" onClick={onClose}>
-            <X size={24} />
-          </button>
+    <div className="cart-page-container">
+      <h1 className="page-title">TU BOLSA</h1>
+
+      {cart.length === 0 ? (
+        <div className="empty-state">
+          <p>Tu bolsa está vacía.</p>
+          <Link to="/" className="btn-primary">IR DE COMPRAS <ArrowRight size={20} /></Link>
         </div>
-        
+      ) : (
         <div className="cart-content">
-          {items.length === 0 ? (
-            <div className="empty-cart">
-              <p>Tu carrito está vacío</p>
-            </div>
-          ) : (
-            <>
-              <div className="cart-items">
-                {items.map(item => (
-                  <div key={item.id} className="cart-item">
-                    <div className="item-image">
-                      <img src={item.image} alt={item.name} />
+          <div className="cart-items-section">
+            {cart.map((item, index) => {
+              // Lógica de imagen a prueba de balas
+              const imageUrl = item.image 
+                ? (item.image.startsWith('http') ? item.image : `http://127.0.0.1:8000${item.image}`)
+                : 'https://via.placeholder.com/150';
+
+              return (
+                <div key={`${item.id}-${index}`} className="cart-item">
+                  <img src={imageUrl} alt={item.name} className="cart-item-img" />
+                  <div className="cart-item-details">
+                    <div className="cart-item-header">
+                      <h3>{item.name}</h3>
+                      <p className="cart-item-price">${item.price}</p>
                     </div>
-                    <div className="item-details">
-                      <h4>{item.name}</h4>
-                      <p className="item-price">${item.price}</p>
-                      <div className="quantity-controls">
-                        <button 
-                          onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                          disabled={item.quantity <= 1}
-                        >
-                          <Minus size={16} />
-                        </button>
-                        <span>{item.quantity}</span>
-                        <button onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}>
-                          <Plus size={16} />
-                        </button>
-                      </div>
-                    </div>
+                    <p className="cart-item-category">{item.category || 'Categoría'}</p>
                     <button 
-                      className="remove-item"
-                      onClick={() => onRemoveItem(item.id)}
+                      className="btn-remove"
+                      onClick={() => onRemoveFromCart(item.id)}
                     >
-                      <X size={16} />
+                      <Trash2 size={18} /> Eliminar
                     </button>
                   </div>
-                ))}
-              </div>
-              
-              <div className="cart-footer">
-                <div className="cart-total">
-                  <strong>Total: ${total.toFixed(2)}</strong>
                 </div>
-                <button className="checkout-btn">
-                  Proceder al pago
-                </button>
-              </div>
-            </>
-          )}
+              );
+            })}
+          </div>
+
+          <div className="cart-summary-section">
+            <h2>RESUMEN DEL PEDIDO</h2>
+            <div className="summary-row">
+              <span>Subtotal ({cart.length} productos)</span>
+              <span>${total.toFixed(2)}</span>
+            </div>
+            <div className="summary-row">
+              <span>Envío</span>
+              <span>Gratis</span>
+            </div>
+            <div className="summary-row total-row">
+              <span>TOTAL</span>
+              <span>${total.toFixed(2)}</span>
+            </div>
+            <button className="btn-primary btn-checkout">
+              IR A PAGAR <ArrowRight size={20} />
+            </button>
+            <p className="summary-note">Los métodos de pago y envío se seleccionarán en el siguiente paso.</p>
+          </div>
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 };
 
-export default Cart;
+export default CartPage;

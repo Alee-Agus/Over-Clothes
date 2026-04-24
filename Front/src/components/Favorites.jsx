@@ -1,60 +1,59 @@
-
 import React from 'react';
-import { X, ShoppingBag, Heart } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Heart, ShoppingBag, ArrowRight } from 'lucide-react';
 import './Favorites.css';
 
-const Favorites = ({ isOpen, onClose, items, onAddToCart, onRemoveFromFavorites }) => {
+const FavoritesPage = ({ favoriteItems, onAddToCart, onToggleFavorite }) => {
   return (
-    <>
-      <div className={`favorites-overlay ${isOpen ? 'open' : ''}`} onClick={onClose} />
-      <div className={`favorites-sidebar ${isOpen ? 'open' : ''}`}>
-        <div className="favorites-header">
-          <h2>Favoritos ({items.length})</h2>
-          <button className="close-button" onClick={onClose}>
-            <X size={24} />
-          </button>
+    <div className="fav-page-container">
+      <h1 className="page-title">TUS FAVORITOS</h1>
+
+      {favoriteItems.length === 0 ? (
+        <div className="empty-state">
+          <p>No tienes artículos guardados.</p>
+          <Link to="/" className="btn-primary">DESCUBRIR PRODUCTOS <ArrowRight size={20} /></Link>
         </div>
-        
-        <div className="favorites-content">
-          {items.length === 0 ? (
-            <div className="empty-favorites">
-              <Heart size={48} color="#ccc" />
-              <p>No tienes productos favoritos</p>
-            </div>
-          ) : (
-            <div className="favorites-items">
-              {items.map(item => (
-                <div key={item.id} className="favorite-item">
-                  <div className="item-image">
-                    <img src={item.image} alt={item.name} />
+      ) : (
+        <div className="products-grid fav-grid">
+          {favoriteItems.map((product) => {
+            return (
+              <div key={product.id} className="product-card">
+                <div className="product-card-inner">
+                  <div className="product-image-container">
+                    <Link to={`/producto/${product.id}`}>
+                      <img
+                        src={product.image ? (product.image.startsWith('http') ? product.image : `http://127.0.0.1:8000${product.image}`) : 'https://via.placeholder.com/300'}
+                        alt={product.name}
+                        className="product-image"
+                      />
+                    </Link>
+                    <button
+                      className="favorite-btn active"
+                      onClick={() => onToggleFavorite(product)}
+                    >
+                      <Heart fill="red" stroke="red" size={24} />
+                    </button>
                   </div>
-                  <div className="item-details">
-                    <h4>{item.name}</h4>
-                    <p className="item-price">${item.price}</p>
-                    <div className="item-actions">
-                      <button 
-                        className="add-to-cart-btn"
-                        onClick={() => onAddToCart(item)}
-                      >
-                        <ShoppingBag size={16} />
-                        Agregar
-                      </button>
-                      <button 
-                        className="remove-favorite"
-                        onClick={() => onRemoveFromFavorites(item)}
-                      >
-                        <Heart size={16} fill="#ff4444" />
-                      </button>
-                    </div>
+
+                  <div className="product-info">
+                    <h3>{product.name}</h3>
+                    <p className="product-price">${product.price}</p>
+                    <button
+                      className="add-to-cart-btn"
+                      onClick={() => onAddToCart(product)}
+                    >
+                      <ShoppingBag size={18} style={{ marginRight: '8px' }} />
+                      Mover al carrito
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            );
+          })}
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 };
 
-export default Favorites;
+export default FavoritesPage;
